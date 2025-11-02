@@ -42,8 +42,15 @@ export default function ContactPage() {
   return (
     <>
       <Helmet>
-        <title>Contact Us | tool/</title>
-        <meta name="description" content="Get in touch with the tool/ team. We'd love to hear your feedback, suggestions, or partnership inquiries." />
+        <title>Contact Us - Get in Touch with tool/ Team</title>
+        <meta name="description" content="Contact tool/ team for feedback, suggestions, partnerships, or support. We're here to help you find the perfect tools and software for your needs." />
+        <meta name="keywords" content="contact tool/, get in touch, feedback, support, partnership" />
+        <meta property="og:title" content="Contact Us - tool/" />
+        <meta property="og:description" content="Get in touch with the tool/ team. We'd love to hear from you." />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary" />
+        <meta name="robots" content="index, follow" />
+        <link rel="canonical" href="https://toolslash.com/contact" />
       </Helmet>
       <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center mb-12">

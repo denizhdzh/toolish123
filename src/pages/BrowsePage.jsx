@@ -287,76 +287,144 @@ export default function BrowsePage() {
   const featuredTools = filteredTools.filter(tool => tool.isFeatured);
   const regularTools = filteredTools.filter(tool => !tool.isFeatured);
   
+  // Generate canonical URL - always point to main URL without query params
+  const getCanonicalUrl = () => {
+    // If urlFilter is 'all' or not set, canonical is /browse
+    if (!urlFilter || urlFilter === 'all') {
+      return 'https://toolslash.com/browse';
+    }
+
+    // For specific categories, use /browse/:filter
+    if (urlSort && urlSort !== 'recent') {
+      return `https://toolslash.com/browse/${urlFilter}/${urlSort}`;
+    }
+
+    return `https://toolslash.com/browse/${urlFilter}`;
+  };
+
+  const canonicalUrl = getCanonicalUrl();
+
+  // Generate JSON-LD ItemList for better SEO
+  const generateItemListSchema = () => {
+    return {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": pageTitle,
+      "description": metaDescription,
+      "url": canonicalUrl,
+      "mainEntity": {
+        "@type": "ItemList",
+        "numberOfItems": filteredTools.length,
+        "itemListElement": filteredTools.slice(0, 20).map((tool, index) => ({
+          "@type": "ListItem",
+          "position": index + 1,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": tool.name,
+            "description": tool.tagline || tool.description,
+            "url": `https://toolslash.com/tool/${tool.slug}`,
+            "applicationCategory": tool.categories?.[0] || "Software",
+            "image": tool.logoUrl || tool.screenshotUrl || "https://toolslash.com/logo.png"
+          }
+        }))
+      }
+    };
+  };
+
   return (
     <>
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={metaDescription} />
+        <meta name="keywords" content={`${urlFilter ? CATEGORY_MAPPING[urlFilter] : 'tools'}, software directory, ${filteredTools.slice(0, 5).map(tool => tool.name).join(', ')}`} />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={metaDescription} />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="robots" content="index, follow" />
+        <link rel="canonical" href={canonicalUrl} />
+        {/* JSON-LD Structured Data for Collection */}
+        <script type="application/ld+json">
+          {JSON.stringify(generateItemListSchema())}
+        </script>
       </Helmet>
       <div className="min-h-screen bg-stone-900">
-        <main className="max-w-6xl mx-auto px-6 py-8">
+        <main className="max-w-6xl mx-auto px-6 py-12">
         <Breadcrumbs items={breadcrumbItems} />
-          
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-stone-100 mb-3">
-              {baseTitle} {sortText}
-          </h1>
-            <p className="text-stone-400 text-lg max-w-2xl">
-              Explore our curated collection of tools. Filter by category to find exactly what you need.
-            </p>
+
+          <div className="mb-12 pb-8 border-b border-stone-800">
+            <div className="flex items-start gap-6">
+              <div className="w-1 h-16 bg-lime-400"></div>
+              <div className="flex-1">
+                <h1 className="text-3xl font-bold text-stone-100 mb-3 tracking-tight">
+                  {baseTitle} {sortText}
+                </h1>
+                <p className="text-stone-400 text-base max-w-2xl leading-relaxed">
+                  Explore our curated collection of tools. Filter by category to find exactly what you need.
+                </p>
+              </div>
+            </div>
           </div>
 
           {/* Tools Grid */}
           {isLoading ? (
             <div className="text-center py-20">
-              <div className="w-6 h-6 border border-stone-700 border-t-stone-500 rounded-full animate-spin mx-auto mb-4"></div>
-              <p className="text-stone-500 text-sm">Loading...</p>
+              <div className="w-6 h-6 border-2 border-stone-800 border-t-lime-400 animate-spin mx-auto mb-4"></div>
+              <p className="text-stone-500 text-xs uppercase tracking-wider">Loading...</p>
             </div>
           ) : (
             <div className="grid lg:grid-cols-12 gap-8">
               
               {/* Filters Sidebar - Left */}
               <aside className="lg:col-span-3 space-y-6 mb-8 lg:mb-0 lg:sticky lg:top-8 self-start">
-                <div className="bg-stone-800/40 p-5 rounded-lg border border-stone-700/50">
-                  <h3 className="text-sm font-semibold text-stone-300 mb-3 flex items-center">
-                    <Sort className="w-4 h-4 mr-2 text-lime-400" /> Sort By
-                  </h3>
-                  <select 
-                    value={currentSort}
-                    onChange={handleSortChange}
-                    className="w-full bg-stone-700/60 border border-stone-600 rounded-md py-2 px-3 text-sm text-stone-200 focus:ring-lime-500 focus:border-lime-500"
-                  >
-                    {Object.entries(SORT_OPTIONS).map(([key, value]) => (
-                      <option key={key} value={key}>{value}</option>
-                    ))}
-                  </select>
+                <div className="border-2 border-stone-800">
+                  <div className="bg-stone-900 border-b border-stone-800 px-4 py-3">
+                    <h3 className="text-xs font-semibold text-stone-400 uppercase tracking-wider flex items-center gap-2">
+                      <Sort className="w-4 h-4 text-lime-400" weight="bold" /> Sort By
+                    </h3>
+                  </div>
+                  <div className="p-4">
+                    <select
+                      value={currentSort}
+                      onChange={handleSortChange}
+                      className="w-full bg-stone-900 border-2 border-stone-800 py-3 px-3 text-sm text-stone-200 focus:border-lime-400 focus:outline-none"
+                    >
+                      {Object.entries(SORT_OPTIONS).map(([key, value]) => (
+                        <option key={key} value={key}>{value}</option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
 
-                <div className="bg-stone-800/40 p-5 rounded-lg border border-stone-700/50">
-                  <h3 className="text-sm font-semibold text-stone-300 mb-3 flex items-center">
-                    <CategoryIconAlt className="w-4 h-4 mr-2 text-lime-400" /> Categories
-                  </h3>
-                  <ul className="space-y-1 max-h-60 overflow-y-auto">
-                    <li>
-                      <button 
-                        onClick={() => handleFilterChange('category', null)}
-                        className={`w-full text-left text-xs px-2 py-1.5 rounded-md transition-colors ${!selectedCategory ? 'bg-lime-500/20 text-lime-300' : 'text-stone-400 hover:bg-stone-700/70 hover:text-stone-200'}`}
-                      >
-                        All Categories
-                      </button>
-                    </li>
-                    {categories.map(category => (
-                      <li key={category}>
-                        <button 
-                          onClick={() => handleFilterChange('category', category)}
-                          className={`w-full text-left text-xs px-2 py-1.5 rounded-md transition-colors flex justify-between items-center ${selectedCategory === category ? 'bg-lime-500/20 text-lime-300' : 'text-stone-400 hover:bg-stone-700/70 hover:text-stone-200'}`}
+                <div className="border-2 border-stone-800">
+                  <div className="bg-stone-900 border-b border-stone-800 px-4 py-3">
+                    <h3 className="text-xs font-semibold text-stone-400 uppercase tracking-wider flex items-center gap-2">
+                      <CategoryIconAlt className="w-4 h-4 text-lime-400" weight="bold" /> Categories
+                    </h3>
+                  </div>
+                  <div className="p-4">
+                    <ul className="space-y-1 max-h-60 overflow-y-auto">
+                      <li>
+                        <button
+                          onClick={() => handleFilterChange('category', null)}
+                          className={`w-full text-left text-xs px-3 py-2 transition-colors border ${!selectedCategory ? 'bg-lime-400/10 border-lime-400 text-lime-400' : 'border-stone-800 text-stone-400 hover:border-stone-700 hover:text-stone-200'}`}
                         >
-                          <span>{category}</span>
-                          <span className="text-xs text-stone-500">({categoriesWithCounts[category] || 0})</span>
+                          All Categories
                         </button>
-                    </li>
-                    ))}
-                </ul>
+                      </li>
+                      {categories.map(category => (
+                        <li key={category}>
+                          <button
+                            onClick={() => handleFilterChange('category', category)}
+                            className={`w-full text-left text-xs px-3 py-2 transition-colors flex justify-between items-center border ${selectedCategory === category ? 'bg-lime-400/10 border-lime-400 text-lime-400' : 'border-stone-800 text-stone-400 hover:border-stone-700 hover:text-stone-200'}`}
+                          >
+                            <span>{category}</span>
+                            <span className="text-xs text-stone-600">({categoriesWithCounts[category] || 0})</span>
+                          </button>
+                      </li>
+                      ))}
+                  </ul>
+                  </div>
                 </div>
 
 
@@ -364,9 +432,9 @@ export default function BrowsePage() {
 
               {/* Main Tools - Center */}
               <div className="lg:col-span-6">
-                <div className="flex items-center justify-between mb-6">
+                <div className="border-b border-stone-800 pb-4 mb-6">
                   <div>
-                    <h2 className="text-lg font-semibold text-stone-200 mb-1">
+                    <h2 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">
                       {selectedCategory ? 'Filtered Results' : 'All Tools'}
                     </h2>
                     <p className="text-sm text-stone-500">
@@ -376,25 +444,27 @@ export default function BrowsePage() {
                 </div>
 
                 {regularTools.length > 0 ? (
-                  <div className="grid gap-1">
-                    {regularTools.map((tool) => (
-                      <ToolItem key={tool.id} tool={tool} variant="compact" />
+                  <div className="border-2 border-stone-800">
+                    {regularTools.map((tool, index) => (
+                      <div key={tool.id} className={index < regularTools.length - 1 ? "border-b border-stone-800" : ""}>
+                        <ToolItem tool={tool} variant="compact" />
+                      </div>
                     ))}
               </div>
             ) : (
-                  <div className="text-center py-20 border border-dashed border-stone-700 rounded-lg">
-                    <TagIcon className="w-12 h-12 mx-auto mb-4 text-stone-600" />
-                    <p className="text-lg font-semibold text-stone-300 mb-2">
+                  <div className="text-center py-20 border-2 border-stone-800 bg-stone-900/50">
+                    <TagIcon className="w-12 h-12 mx-auto mb-4 text-stone-700" weight="bold" />
+                    <p className="text-lg font-semibold text-stone-100 mb-2 tracking-tight">
                       No tools found
                     </p>
-                    <p className="text-sm text-stone-500 mb-6">
+                    <p className="text-sm text-stone-500 mb-8">
                       Try adjusting your filters or browse all tools.
                     </p>
-                    <button 
+                    <button
                         onClick={() => navigate('/browse')}
-                        className="bg-lime-500 hover:bg-lime-600 text-stone-900 px-4 py-2 rounded-md text-sm font-medium transition-colors"
+                        className="bg-lime-400 hover:bg-lime-500 text-black px-6 py-3 text-xs font-bold transition-colors"
                     >
-                        Clear Filters
+                        CLEAR FILTERS
                 </button>
               </div>
             )}
@@ -402,22 +472,28 @@ export default function BrowsePage() {
 
               {/* Featured Tools - Right Sidebar */}
               <div className="lg:col-span-3">
-                <div className="mb-6">
-                  <h2 className="text-lg font-semibold text-stone-200 mb-1">Featured</h2>
-                  <p className="text-sm text-stone-500">Editor's picks</p>
+                <div className="border-2 border-stone-800">
+                  <div className="bg-stone-900 border-b border-stone-800 px-4 py-3">
+                    <h2 className="text-xs font-semibold text-stone-400 uppercase tracking-wider">Featured</h2>
+                  </div>
+                  <div className="p-4">
+                    <p className="text-sm text-stone-600 mb-4">Editor's picks</p>
+
+                    {featuredTools.length > 0 ? (
+                      <div className="space-y-0 border border-stone-800">
+                        {featuredTools.slice(0, 8).map((tool, index, array) => (
+                          <div key={tool.id} className={index < array.length - 1 ? "border-b border-stone-800" : ""}>
+                            <ToolItem tool={tool} variant="compact" featured={true} />
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-center py-8 border border-stone-800 bg-stone-900/50">
+                        <p className="text-xs text-stone-600 uppercase tracking-wider">No featured tools for current filters</p>
+                      </div>
+                    )}
+                  </div>
                 </div>
-                
-                <div className="space-y-1">
-                  {featuredTools.slice(0, 8).map((tool) => (
-                    <ToolItem key={tool.id} tool={tool} variant="compact" featured={true} />
-                  ))}
-                  
-                  {featuredTools.length === 0 && (
-                    <div className="text-center py-8 text-stone-600">
-                      <p className="text-xs">No featured tools for current filters</p>
-                    </div>
-            )}
-          </div>
         </div>
             </div>
           )}

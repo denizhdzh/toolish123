@@ -9,6 +9,9 @@ export default function AdminAddToolPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState({ message: '', type: '' });
   const [productHuntUrl, setProductHuntUrl] = useState('');
+  const [batchUrls, setBatchUrls] = useState('');
+  const [isBatchMode, setIsBatchMode] = useState(false);
+  const [batchProgress, setBatchProgress] = useState({ current: 0, total: 0 });
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loginData, setLoginData] = useState({ username: '', password: '' });
   const [loginError, setLoginError] = useState('');
@@ -43,29 +46,40 @@ export default function AdminAddToolPage() {
       .replace(/--+/g, '-');
   };
 
-  const analyzeProductHuntUrl = async () => {
-    if (!productHuntUrl.trim()) {
+  const analyzeProductHuntUrl = async (url = null, isFromBatch = false, batchIndex = 0, batchTotal = 0) => {
+    const currentUrl = url || productHuntUrl;
+    
+    if (!currentUrl.trim()) {
       setSubmitStatus({ message: 'Please enter a Product Hunt URL!', type: 'error' });
       return;
     }
 
-    if (!productHuntUrl.includes('producthunt.com')) {
-      setSubmitStatus({ message: 'Please enter a valid Product Hunt URL!', type: 'error' });
+    if (!currentUrl.includes('producthunt.com')) {
+      if (!isFromBatch) {
+        setSubmitStatus({ message: 'Please enter a valid Product Hunt URL!', type: 'error' });
+      }
       return;
     }
 
-    setIsSubmitting(true);
-    setSubmitStatus({ message: 'Analyzing Product Hunt URL...', type: 'info' });
+    if (!isFromBatch) {
+      setIsSubmitting(true);
+    }
+    
+    const statusMessage = isFromBatch 
+      ? `Processing ${batchIndex + 1}/${batchTotal}: Analyzing URL...`
+      : 'Analyzing Product Hunt URL...';
+    
+    setSubmitStatus({ message: statusMessage, type: 'info' });
 
     try {
-      console.log('🔗 Starting Product Hunt URL analysis:', productHuntUrl);
+      console.log('🔗 Starting Product Hunt URL analysis:', currentUrl);
 
       let html = '';
 
       const proxies = [
-        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(productHuntUrl)}`,
-        `https://corsproxy.io/?${encodeURIComponent(productHuntUrl)}`,
-        `https://cors-anywhere.herokuapp.com/${productHuntUrl}`
+        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(currentUrl)}`,
+        `https://corsproxy.io/?${encodeURIComponent(currentUrl)}`,
+        `https://cors-anywhere.herokuapp.com/${currentUrl}`
       ];
       
       let lastError = null;
@@ -83,7 +97,10 @@ export default function AdminAddToolPage() {
           if (response.ok) {
             html = await response.text();
             console.log('✅ Proxy successful!');
-            setSubmitStatus({ message: 'Successfully fetched page content...', type: 'info' });
+            const fetchMessage = isFromBatch 
+              ? `Processing ${batchIndex + 1}/${batchTotal}: Page content fetched...`
+              : 'Successfully fetched page content...';
+            setSubmitStatus({ message: fetchMessage, type: 'info' });
             break;
           } else {
             throw new Error(`Status: ${response.status}`);
@@ -99,7 +116,10 @@ export default function AdminAddToolPage() {
         throw new Error(`All proxy services failed. Last error: ${lastError?.message}`);
       }
 
-      setSubmitStatus({ message: 'Extracting tool information...', type: 'info' });
+      const extractMessage = isFromBatch 
+        ? `Processing ${batchIndex + 1}/${batchTotal}: Extracting tool information...`
+        : 'Extracting tool information...';
+      setSubmitStatus({ message: extractMessage, type: 'info' });
 
       const parser = new DOMParser();
       const doc = parser.parseFromString(html, 'text/html');
@@ -257,7 +277,10 @@ export default function AdminAddToolPage() {
         }
       }
 
-      setSubmitStatus({ message: 'Taking website screenshot...', type: 'info' });
+      const screenshotMessage = isFromBatch 
+        ? `Processing ${batchIndex + 1}/${batchTotal}: Taking website screenshot...`
+        : 'Taking website screenshot...';
+      setSubmitStatus({ message: screenshotMessage, type: 'info' });
 
       let screenshotUrl = '';
       if (cleanWebsiteUrl) {
@@ -281,7 +304,10 @@ export default function AdminAddToolPage() {
         }
       }
 
-      setSubmitStatus({ message: 'Saving to database...', type: 'info' });
+      const saveMessage = isFromBatch 
+        ? `Processing ${batchIndex + 1}/${batchTotal}: Saving to database...`
+        : 'Saving to database...';
+      setSubmitStatus({ message: saveMessage, type: 'info' });
 
       const finalSlug = generateSlug(toolName);
     if (!finalSlug) {
@@ -319,22 +345,77 @@ export default function AdminAddToolPage() {
       const docRef = await addDoc(collection(db, 'tools'), toolData);
       console.log('✅ Successfully saved to Firebase! Doc ID:', docRef.id);
       
-      setSubmitStatus({ 
-        message: `🎉 "${toolName}" successfully imported and saved!`, 
-        type: 'success' 
-      });
-      
-      setProductHuntUrl('');
+      if (isFromBatch) {
+        const successMessage = `Processing ${batchIndex + 1}/${batchTotal}: "${toolName}" successfully imported!`;
+        setSubmitStatus({ message: successMessage, type: 'info' });
+      } else {
+        setSubmitStatus({ 
+          message: `🎉 "${toolName}" successfully imported and saved!`, 
+          type: 'success' 
+        });
+        setProductHuntUrl('');
+      }
       
     } catch (error) {
       console.error('❌ Product Hunt URL analysis error:', error);
-      setSubmitStatus({ 
-        message: `Import failed: ${error.message}`, 
-        type: 'error' 
-      });
+      if (isFromBatch) {
+        const errorMessage = `Processing ${batchIndex + 1}/${batchTotal}: Import failed - ${error.message}`;
+        setSubmitStatus({ message: errorMessage, type: 'error' });
+      } else {
+        setSubmitStatus({ 
+          message: `Import failed: ${error.message}`, 
+          type: 'error' 
+        });
+      }
     } finally {
-      setIsSubmitting(false);
+      if (!isFromBatch) {
+        setIsSubmitting(false);
+      }
     }
+  };
+
+  const processBatchUrls = async () => {
+    if (!batchUrls.trim()) {
+      setSubmitStatus({ message: 'Please enter URLs for batch processing!', type: 'error' });
+      return;
+    }
+
+    const urls = batchUrls.split('\n').map(url => url.trim()).filter(url => url);
+    
+    if (urls.length === 0) {
+      setSubmitStatus({ message: 'No valid URLs found!', type: 'error' });
+      return;
+    }
+
+    setIsSubmitting(true);
+    setBatchProgress({ current: 0, total: urls.length });
+    setSubmitStatus({ message: `Starting batch import of ${urls.length} tools...`, type: 'info' });
+
+    let successCount = 0;
+    let errorCount = 0;
+
+    for (let i = 0; i < urls.length; i++) {
+      const url = urls[i];
+      setBatchProgress({ current: i + 1, total: urls.length });
+      
+      try {
+        await analyzeProductHuntUrl(url, true, i, urls.length);
+        successCount++;
+        await new Promise(resolve => setTimeout(resolve, 2000)); // Small delay between requests
+      } catch (error) {
+        errorCount++;
+        console.error(`Failed to process URL ${i + 1}: ${url}`, error);
+      }
+    }
+
+    setSubmitStatus({ 
+      message: `🎉 Batch import completed! ${successCount} successful, ${errorCount} failed.`, 
+      type: 'success' 
+    });
+    
+    setBatchUrls('');
+    setBatchProgress({ current: 0, total: 0 });
+    setIsSubmitting(false);
   };
 
   if (!isAuthenticated) {
@@ -449,54 +530,142 @@ export default function AdminAddToolPage() {
             <div>
               <h2 className="text-2xl font-bold text-stone-100">Product Hunt Import</h2>
               <p className="text-stone-400">
-                Paste any Product Hunt URL to automatically extract and import the tool
+                Import tools from Product Hunt URLs - single or batch mode
               </p>
             </div>
           </div>
+
+          <div className="mb-6 flex items-center gap-4">
+            <button
+              onClick={() => setIsBatchMode(false)}
+              className={`px-4 py-2 rounded-lg font-semibold transition-colors ${
+                !isBatchMode 
+                  ? 'bg-lime-500 text-stone-900' 
+                  : 'bg-stone-700 text-stone-300 hover:bg-stone-600'
+              }`}
+              disabled={isSubmitting}
+            >
+              Single URL
+            </button>
+            <button
+              onClick={() => setIsBatchMode(true)}
+              className={`px-4 py-2 rounded-lg font-semibold transition-colors ${
+                isBatchMode 
+                  ? 'bg-lime-500 text-stone-900' 
+                  : 'bg-stone-700 text-stone-300 hover:bg-stone-600'
+              }`}
+              disabled={isSubmitting}
+            >
+              Batch URLs
+            </button>
+          </div>
           
           <div className="space-y-6">
+            {!isBatchMode ? (
               <div>
-              <label htmlFor="productHuntUrl" className="block text-sm font-semibold text-stone-300 mb-3">
-                <Globe className="w-4 h-4 inline mr-2" />
-                Product Hunt URL
+                <label htmlFor="productHuntUrl" className="block text-sm font-semibold text-stone-300 mb-3">
+                  <Globe className="w-4 h-4 inline mr-2" />
+                  Product Hunt URL
                 </label>
-              <div className="flex gap-4">
+                <div className="flex gap-4">
                   <input
-                  type="url"
-                  id="productHuntUrl"
-                  value={productHuntUrl}
-                  onChange={(e) => setProductHuntUrl(e.target.value)}
-                  className="flex-1 px-4 py-4 bg-stone-800/50 border border-stone-600 rounded-lg text-stone-200 placeholder-stone-500 focus:border-lime-400 focus:outline-none text-lg"
-                  placeholder="https://www.producthunt.com/posts/your-tool-name"
-                  disabled={isSubmitting}
-                    />
-                    <button
-                      type="button"
-                  onClick={analyzeProductHuntUrl}
-                  disabled={isSubmitting || !productHuntUrl.trim()}
-                  className={`flex items-center justify-center gap-3 px-8 py-4 rounded-lg text-lg font-bold transition-all duration-200 min-w-[220px] ${
-                    isSubmitting 
-                      ? 'bg-lime-600/70 text-lime-100 border-2 border-lime-400 cursor-not-allowed shadow-lg' 
-                      : 'bg-lime-500 hover:bg-lime-600 text-stone-900 hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed'
-                  }`}
+                    type="url"
+                    id="productHuntUrl"
+                    value={productHuntUrl}
+                    onChange={(e) => setProductHuntUrl(e.target.value)}
+                    className="flex-1 px-4 py-4 bg-stone-800/50 border border-stone-600 rounded-lg text-stone-200 placeholder-stone-500 focus:border-lime-400 focus:outline-none text-lg"
+                    placeholder="https://www.producthunt.com/posts/your-tool-name"
+                    disabled={isSubmitting}
+                  />
+                  <button
+                    type="button"
+                    onClick={analyzeProductHuntUrl}
+                    disabled={isSubmitting || !productHuntUrl.trim()}
+                    className={`flex items-center justify-center gap-3 px-8 py-4 rounded-lg text-lg font-bold transition-all duration-200 min-w-[220px] ${
+                      isSubmitting 
+                        ? 'bg-lime-600/70 text-lime-100 border-2 border-lime-400 cursor-not-allowed shadow-lg' 
+                        : 'bg-lime-500 hover:bg-lime-600 text-stone-900 hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed'
+                    }`}
                   >
-                  {isSubmitting ? (
+                    {isSubmitting ? (
                       <>
-                      <div className="w-6 h-6 border-3 border-lime-100 border-t-transparent rounded-full animate-spin"></div>
-                      <span className="font-black">IMPORTING...</span>
+                        <div className="w-6 h-6 border-3 border-lime-100 border-t-transparent rounded-full animate-spin"></div>
+                        <span className="font-black">IMPORTING...</span>
                       </>
                     ) : (
                       <>
-                      <Lightning className="w-6 h-6" />
-                      <span className="font-bold">Import Tool</span>
+                        <Lightning className="w-6 h-6" />
+                        <span className="font-bold">Import Tool</span>
                       </>
                     )}
                   </button>
+                </div>
+                <p className="text-stone-500 text-sm mt-3">
+                  Example: https://www.producthunt.com/posts/example-tool-name
+                </p>
               </div>
-              <p className="text-stone-500 text-sm mt-3">
-                Example: https://www.producthunt.com/posts/example-tool-name
-              </p>
-            </div>
+            ) : (
+              <div>
+                <label htmlFor="batchUrls" className="block text-sm font-semibold text-stone-300 mb-3">
+                  <Globe className="w-4 h-4 inline mr-2" />
+                  Batch Product Hunt URLs (one per line)
+                </label>
+                <div className="space-y-4">
+                  <textarea
+                    id="batchUrls"
+                    value={batchUrls}
+                    onChange={(e) => setBatchUrls(e.target.value)}
+                    className="w-full px-4 py-4 bg-stone-800/50 border border-stone-600 rounded-lg text-stone-200 placeholder-stone-500 focus:border-lime-400 focus:outline-none text-lg resize-none"
+                    placeholder="https://www.producthunt.com/posts/tool-1&#10;https://www.producthunt.com/posts/tool-2&#10;https://www.producthunt.com/posts/tool-3"
+                    rows={8}
+                    disabled={isSubmitting}
+                  />
+                  <button
+                    type="button"
+                    onClick={processBatchUrls}
+                    disabled={isSubmitting || !batchUrls.trim()}
+                    className={`flex items-center justify-center gap-3 px-8 py-4 rounded-lg text-lg font-bold transition-all duration-200 w-full ${
+                      isSubmitting 
+                        ? 'bg-lime-600/70 text-lime-100 border-2 border-lime-400 cursor-not-allowed shadow-lg' 
+                        : 'bg-lime-500 hover:bg-lime-600 text-stone-900 hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed'
+                    }`}
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <div className="w-6 h-6 border-3 border-lime-100 border-t-transparent rounded-full animate-spin"></div>
+                        <span className="font-black">PROCESSING BATCH...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Lightning className="w-6 h-6" />
+                        <span className="font-bold">Import All Tools</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                <p className="text-stone-500 text-sm mt-3">
+                  Enter multiple Product Hunt URLs, one per line. The system will process them sequentially with a small delay between each.
+                </p>
+                {batchProgress.total > 0 && (
+                  <div className="mt-4 p-4 bg-stone-800/30 rounded-lg border border-stone-700/50">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-stone-300 text-sm font-medium">
+                        Progress: {batchProgress.current} / {batchProgress.total}
+                      </span>
+                      <span className="text-lime-400 text-sm font-medium">
+                        {Math.round((batchProgress.current / batchProgress.total) * 100)}%
+                      </span>
+                    </div>
+                    <div className="w-full bg-stone-700 rounded-full h-2">
+                      <div 
+                        className="bg-lime-400 h-2 rounded-full transition-all duration-300"
+                        style={{ width: `${(batchProgress.current / batchProgress.total) * 100}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="bg-stone-800/30 rounded-lg p-6 border border-stone-700/50">
               <h3 className="text-lg font-semibold text-stone-200 mb-3">What happens during import:</h3>

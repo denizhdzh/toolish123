@@ -3,6 +3,7 @@ import { db } from '../firebase';
 import { collection, getDocs, query, orderBy, limit, doc, setDoc, serverTimestamp, increment } from 'firebase/firestore';
 import { MagnifyingGlass, Star } from 'phosphor-react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import ToolItem from '../components/ToolItem';
 import FeaturedModal from '../components/FeaturedModal';
 
@@ -86,7 +87,39 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-900">
+    <>
+      <Helmet>
+        <title>tool/ - Discover the Best Tools & Software Directory</title>
+        <meta name="description" content="Discover 1000+ carefully curated tools and software. Find AI tools, productivity apps, design software, and developer tools. Free submissions, detailed reviews, and daily updates." />
+        <meta name="keywords" content="tools directory, software directory, AI tools, productivity tools, design software, developer tools, app directory, SaaS tools" />
+        <meta property="og:title" content="tool/ - Discover the Best Tools & Software Directory" />
+        <meta property="og:description" content="Discover 1000+ carefully curated tools and software. Find AI tools, productivity apps, design software, and developer tools." />
+        <meta property="og:image" content="https://toolslash.com/og-home.png" />
+        <meta property="og:url" content="https://toolslash.com/" />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="tool/ - Discover the Best Tools & Software Directory" />
+        <meta name="twitter:description" content="Discover 1000+ carefully curated tools and software. Find AI tools, productivity apps, design software, and developer tools." />
+        <meta name="twitter:image" content="https://toolslash.com/og-home.png" />
+        <meta name="robots" content="index, follow" />
+        <link rel="canonical" href="https://toolslash.com/" />
+        {/* JSON-LD Structured Data for Website */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "tool/",
+            "url": "https://toolslash.com",
+            "description": "Discover 1000+ carefully curated tools and software. Find AI tools, productivity apps, design software, and developer tools.",
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "https://toolslash.com/search/{search_term_string}",
+              "query-input": "required name=search_term_string"
+            }
+          })}
+        </script>
+      </Helmet>
+      <div className="min-h-screen bg-stone-900">
       <style jsx>{`
         .slider-custom::-webkit-slider-thumb {
           appearance: none;
@@ -127,70 +160,62 @@ export default function HomePage() {
         }
       `}</style>
       {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-6 py-12">
-        
-        {/* Hero */}
-        <div className="mb-16">
-          <h1 className="text-3xl font-bold text-stone-100 mb-3">
-            Discover tools for your next project
-          </h1>
-          <p className="text-stone-400 text-lg mb-8 max-w-2xl">
-            A curated collection of software, AI tools, and platforms to help you build better products.
-          </p>
-          
-          <div className="max-w-md">
-            <form onSubmit={handleSearchSubmit}>
-              <div className="relative">
-                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-500" />
-                <input 
-                  type="search" 
-                  value={homeSearchQuery}
-                  onChange={(e) => setHomeSearchQuery(e.target.value)}
-                  placeholder="Search tools..."
-                  className="w-full pl-10 pr-4 py-3 bg-stone-800/50 border border-stone-700 rounded-lg text-stone-200 placeholder-stone-500 focus:border-stone-600 focus:outline-none text-sm"
-                />
-              </div>
-            </form>
+      <main className="max-w-6xl mx-auto px-6 py-16">
+
+        {/* Hero - Japanese Minimal */}
+          <div className="flex items-start gap-6 mb-8">
+            <div className="w-1 h-24 bg-lime-400"></div>
+            <div className="flex-1">
+              <h1 className="text-4xl font-bold text-stone-100 mb-4 tracking-tight">
+                Discover tools for your next project
+              </h1>
+              <p className="text-stone-400 text-base max-w-2xl leading-relaxed">
+                A curated collection of software, AI tools, and platforms to help you build better products.
+              </p>
+            </div>
           </div>
-        </div>
 
         {/* Tools Grid */}
         {isLoading ? (
           <div className="text-center py-20">
-            <div className="w-6 h-6 border border-stone-700 border-t-stone-500 rounded-full animate-spin mx-auto mb-4"></div>
-            <p className="text-stone-500 text-sm">Loading...</p>
+            <div className="w-6 h-6 border-2 border-stone-800 border-t-lime-400 animate-spin mx-auto mb-4"></div>
+            <p className="text-stone-500 text-xs uppercase tracking-wider">Loading...</p>
           </div>
         ) : (
           <div className="grid lg:grid-cols-5 gap-8">
-            
+
             {/* Featured Tools - Left Sidebar */}
             <div className="lg:col-span-2">
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                <h2 className="text-lg font-semibold text-stone-200 mb-1">Featured</h2>
-                  <p className="text-sm text-stone-500">Premium placements</p>
+              <div className="border-b border-stone-800 pb-4 mb-6">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h2 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">Featured</h2>
+                    <p className="text-sm text-stone-500">Premium placements</p>
+                  </div>
+                  <button
+                    onClick={() => setShowFeaturedModal(true)}
+                    className="inline-flex items-center gap-2 bg-lime-400 hover:bg-lime-500 text-black px-3 py-2 text-xs font-bold transition-colors border border-lime-400"
+                  >
+                    <Star className="w-3.5 h-3.5" weight="fill" />
+                    GET FEATURED
+                  </button>
                 </div>
-                <button
-                  onClick={() => setShowFeaturedModal(true)}
-                  className="inline-flex items-center gap-1.5 bg-lime-500/20 hover:bg-lime-500/30 border border-lime-500/40 hover:border-lime-400/60 text-lime-300 px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
-                >
-                  <Star className="w-3.5 h-3.5" />
-                  Get Featured
-                </button>
               </div>
-              
-              <div className="space-y-1">
-                {tools.filter(tool => tool.isFeatured).slice(0, 6).map((tool) => (
-                  <ToolItem key={tool.id} tool={tool} variant="compact" featured={true} />
+
+              <div className="space-y-0 border border-stone-800">
+                {tools.filter(tool => tool.isFeatured).slice(0, 6).map((tool, index, array) => (
+                  <div key={tool.id} className={index < array.length - 1 ? "border-b border-stone-800" : ""}>
+                    <ToolItem tool={tool} variant="compact" featured={true} />
+                  </div>
                 ))}
-                
+
                 {tools.filter(tool => tool.isFeatured).length === 0 && (
-                  <div className="text-center py-8 text-stone-600 border border-dashed border-stone-700 rounded-lg">
-                    <Star className="w-8 h-8 text-stone-600 mx-auto mb-2" />
-                    <p className="text-xs mb-3">No featured tools yet</p>
+                  <div className="text-center py-12 text-stone-600 bg-stone-900/50">
+                    <Star className="w-8 h-8 text-stone-700 mx-auto mb-3" weight="bold" />
+                    <p className="text-xs uppercase tracking-wider text-stone-600 mb-3">No featured tools yet</p>
                     <button
                       onClick={() => setShowFeaturedModal(true)}
-                      className="text-xs text-lime-400 hover:text-lime-300 underline"
+                      className="text-xs text-lime-400 hover:text-lime-300 font-medium uppercase tracking-wider"
                     >
                       Be the first →
                     </button>
@@ -201,33 +226,37 @@ export default function HomePage() {
 
             {/* Recent Tools - Main Content */}
             <div className="lg:col-span-3">
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <h2 className="text-lg font-semibold text-stone-200 mb-1">Latest</h2>
-                  <p className="text-sm text-stone-500">Recently added tools</p>
+              <div className="border-b border-stone-800 pb-4 mb-6">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h2 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">Latest</h2>
+                    <p className="text-sm text-stone-500">Recently added tools</p>
+                  </div>
+                  <Link
+                    to="/submit-tool"
+                    className="text-xs text-stone-500 hover:text-lime-400 transition-colors font-medium uppercase tracking-wider"
+                  >
+                    Submit →
+                  </Link>
                 </div>
-                <Link 
-                  to="/submit-tool" 
-                  className="text-xs text-stone-400 hover:text-stone-200 transition-colors"
-                >
-                  Submit tool →
-                </Link>
               </div>
 
               {tools.length > 0 ? (
-                <div className="grid gap-1">
-                  {tools.slice(0, 8).map((tool) => (
-                    <ToolItem key={tool.id} tool={tool} variant="compact" />
+                <div className="border border-stone-800">
+                  {tools.slice(0, 8).map((tool, index) => (
+                    <div key={tool.id} className={index < 7 ? "border-b border-stone-800" : ""}>
+                      <ToolItem tool={tool} variant="compact" />
+                    </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-20">
-                  <p className="text-stone-500 text-sm mb-4">No tools yet</p>
-                  <Link 
-                    to="/submit-tool" 
-                    className="inline-block bg-stone-800 hover:bg-stone-700 text-stone-200 px-4 py-2 rounded-lg text-sm transition-colors"
+                <div className="text-center py-20 border border-stone-800 bg-stone-900/50">
+                  <p className="text-xs uppercase tracking-wider text-stone-600 mb-4">No tools yet</p>
+                  <Link
+                    to="/submit-tool"
+                    className="inline-block bg-lime-400 hover:bg-lime-500 text-black px-6 py-3 text-xs font-bold transition-colors"
                   >
-                    Submit the first tool
+                    SUBMIT THE FIRST TOOL
                   </Link>
                 </div>
               )}
@@ -241,6 +270,7 @@ export default function HomePage() {
         isOpen={showFeaturedModal} 
         onClose={() => setShowFeaturedModal(false)} 
       />
-    </div>
+      </div>
+    </>
   );
 } 

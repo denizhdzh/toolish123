@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { db } from '../../firebase'; // Firebase db import, path updated
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
-import { Plus, Layout, ListBullets, Star, Lock, Download, Spinner } from 'phosphor-react';
+import { Plus, Layout, ListBullets, Star, Lock, Download, Spinner, Newspaper } from 'phosphor-react';
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState({ totalTools: 0, approvedTools: 0, pendingTools: 0, featuredTools: 0 });

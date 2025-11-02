@@ -17,6 +17,7 @@
     "firebase-admin": "^12.6.0",
     "firebase-functions": "^6.3.2",
     "puppeteer-core": "^24.10.0",
+    "rss-parser": "^3.13.0",
     "stripe": "^16.2.0"
   },
   "devDependencies": {

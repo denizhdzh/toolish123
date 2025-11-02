@@ -262,8 +262,15 @@ export default function SubmitToolPage() {
   return (
     <>
     <Helmet>
-        <title>Submit a Tool | tool/</title>
-        <meta name="description" content="Found an awesome tool? Submit it to our directory and help others discover it. We review all submissions." />
+        <title>Submit Your Tool - Free Software Directory Listing | tool/</title>
+        <meta name="description" content="Submit your tool or software to tool/ directory for free. Reach thousands of users looking for the perfect tools. We review all submissions carefully and provide featured options." />
+        <meta name="keywords" content="submit tool, add software, free listing, tool directory, software submission" />
+        <meta property="og:title" content="Submit Your Tool - Free Listing | tool/" />
+        <meta property="og:description" content="Submit your tool or software to our directory for free and reach thousands of potential users." />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary" />
+        <meta name="robots" content="index, follow" />
+        <link rel="canonical" href="https://toolslash.com/submit-tool" />
     </Helmet>
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-12">
       

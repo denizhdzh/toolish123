@@ -15,7 +15,9 @@ export default function Footer() {
             <h3 className="text-sm font-semibold tracking-wider uppercase text-stone-300 mb-3">Quick Links</h3>
             <ul className="space-y-2">
               <li><Link to="/" className="hover:text-lime-400 transition-colors text-sm">Home</Link></li>
-              <li><Link to="/browse" className="hover:text-lime-400 transition-colors text-sm">Browse All</Link></li>
+              <li><Link to="/browse" className="hover:text-lime-400 transition-colors text-sm">Browse Tools</Link></li>
+              <li><Link to="/tech-news" className="hover:text-lime-400 transition-colors text-sm">Tech News</Link></li>
+              <li><Link to="/remote-jobs" className="hover:text-lime-400 transition-colors text-sm">Remote Jobs</Link></li>
               <li><Link to="/submit-tool" className="hover:text-lime-400 transition-colors text-sm">Submit a Tool</Link></li>
             </ul>
           </div>

@@ -92,16 +92,6 @@ export default function FeaturedModal({ isOpen, onClose }) {
     }
   };
 
-  const getPriorityLevel = (price) => {
-    if (price >= 1000) return "Premium Tier";
-    if (price >= 500) return "High Tier";
-    if (price >= 100) return "Medium Tier";
-    return "Standard Tier";
-  };
-
-  const getRankingPosition = (price) => {
-    return `Ranked by payment amount (Higher = Better)`;
-  };
 
   const filteredTools = tools.filter(tool => 
     tool.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -111,219 +101,175 @@ export default function FeaturedModal({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   return (
-    <>
-      <style jsx>{`
-        .slider-custom::-webkit-slider-thumb {
-          appearance: none;
-          height: 20px;
-          width: 20px;
-          border-radius: 50%;
-          background: rgb(132, 204, 22);
-          cursor: pointer;
-          border: 2px solid #ffffff;
-          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-        }
-        
-        .slider-custom::-moz-range-thumb {
-          height: 20px;
-          width: 20px;
-          border-radius: 50%;
-          background: rgb(132, 204, 22);
-          cursor: pointer;
-          border: 2px solid #ffffff;
-          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-        }
-        
-        .slider-custom:focus {
-          outline: none;
-        }
-        
-        .slider-custom:focus::-webkit-slider-thumb {
-          box-shadow: 0 0 0 2px rgba(132, 204, 22, 0.5);
-        }
-        
-        .scrollbar-hide {
-          -ms-overflow-style: none;  /* Internet Explorer 10+ */
-          scrollbar-width: none;  /* Firefox */
-        }
-        
-        .scrollbar-hide::-webkit-scrollbar {
-          display: none;  /* Safari and Chrome */
-        }
-      `}</style>
-      <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-        <div className="bg-stone-800 rounded-xl max-w-2xl w-full p-6 relative border border-stone-700 max-h-[90vh] overflow-y-auto">
-          <button
-            onClick={onClose}
-            className="absolute top-4 right-4 text-lime-400 hover:text-lime-300"
-          >
-            <X className="w-5 h-5" />
-          </button>
+    <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
+      <div className="bg-stone-900 max-w-4xl w-full relative border-2 border-stone-800 max-h-[90vh] overflow-hidden">
+        <button
+          onClick={onClose}
+          className="absolute top-6 right-6 text-stone-500 hover:text-lime-400 z-10 p-1 transition-colors"
+        >
+          <X className="w-5 h-5" weight="bold" />
+        </button>
 
-          <div className="text-center mb-6">
-            <div className="inline-flex items-center justify-center w-12 h-12 bg-lime-500/20 border border-lime-500/40 rounded-full mb-4">
-              <Star className="w-6 h-6 text-lime-400" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 h-full">
+          {/* Left Side - Tool Selection */}
+          <div className="p-8 border-r border-stone-800">
+            <div className="mb-8 pb-6 border-b border-stone-800">
+              <div className="flex items-start gap-4 mb-3">
+                <div className="w-1 h-16 bg-lime-400"></div>
+                <div>
+                  <h3 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">Select Tool</h3>
+                  <p className="text-stone-500 text-sm">Choose which tool to feature</p>
+                </div>
+              </div>
             </div>
-            <h3 className="text-xl font-bold text-stone-100 mb-2">Feature Your Tool</h3>
-            <p className="text-stone-400 text-sm">Select a tool and boost its ranking for 1 full year</p>
-          </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Left: Tool Selection */}
-            <div>
-              <h4 className="text-sm font-medium text-stone-300 mb-3">Select Tool to Feature</h4>
-              
-              {/* Search */}
-              <div className="relative mb-4">
-                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-500" />
+            <div className="relative mb-6">
+              <div className="border-2 border-stone-800 focus-within:border-lime-400 transition-colors">
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-stone-700 border border-stone-600 rounded-lg text-stone-200 text-sm focus:border-lime-500 focus:outline-none"
+                  className="w-full pl-12 pr-4 py-4 bg-stone-950 border-0 text-stone-100 text-sm focus:outline-none placeholder-stone-600"
                   placeholder="Search your tools..."
                 />
+                <MagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-600" />
               </div>
+            </div>
 
-              {/* Tools List */}
-              <div className="space-y-2 max-h-64 overflow-y-auto scrollbar-hide">
-                {isLoadingTools ? (
-                  <div className="text-center py-8">
-                    <div className="w-5 h-5 border border-stone-600 border-t-lime-500 rounded-full animate-spin mx-auto mb-2"></div>
-                    <p className="text-stone-500 text-xs">Loading tools...</p>
-                  </div>
-                ) : filteredTools.length > 0 ? (
-                  filteredTools.map((tool) => (
+            <div className="max-h-80 overflow-y-auto border-2 border-stone-800">
+              {isLoadingTools ? (
+                <div className="text-center py-16 bg-stone-950">
+                  <div className="w-6 h-6 border-2 border-stone-800 border-t-lime-400 animate-spin mx-auto mb-4"></div>
+                  <p className="text-stone-600 text-xs uppercase tracking-wider">Loading tools...</p>
+                </div>
+              ) : filteredTools.length > 0 ? (
+                <div>
+                  {filteredTools.map((tool, index) => (
                     <div
                       key={tool.id}
                       onClick={() => setSelectedTool(tool)}
-                      className={`p-3 rounded-lg border cursor-pointer transition-all ${
+                      className={`p-4 cursor-pointer transition-all ${
+                        index < filteredTools.length - 1 ? 'border-b border-stone-800' : ''
+                      } ${
                         selectedTool?.id === tool.id
-                          ? 'border-lime-500 bg-lime-500/10'
-                          : 'border-stone-700 hover:border-stone-600 bg-stone-900/50'
+                          ? 'bg-lime-400/10 border-l-4 border-l-lime-400'
+                          : 'bg-stone-950 hover:bg-stone-900'
                       }`}
                     >
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 bg-stone-700 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 bg-stone-900 border border-stone-800 flex items-center justify-center flex-shrink-0 overflow-hidden">
                           {tool.logoUrl ? (
                             <img src={tool.logoUrl} alt="" className="w-full h-full object-cover" />
                           ) : (
-                            <div className="w-2 h-2 bg-stone-500 rounded-full"></div>
+                            <div className="w-6 h-6 bg-stone-800"></div>
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <h5 className="text-sm font-medium text-stone-200 truncate">{tool.name}</h5>
-                          <p className="text-xs text-stone-400 truncate">{tool.tagline}</p>
+                          <h5 className="font-medium text-stone-100 truncate text-sm">{tool.name}</h5>
+                          <p className="text-xs text-stone-600 truncate mt-1">{tool.tagline}</p>
                         </div>
+                        {selectedTool?.id === tool.id && (
+                          <div className="w-2 h-2 bg-lime-400"></div>
+                        )}
                       </div>
                     </div>
-                  ))
-                ) : (
-                  <div className="text-center py-8 text-stone-500">
-                    <p className="text-xs">No tools found</p>
-                    <Link to="/submit-tool" className="text-xs text-lime-400 hover:text-lime-300 underline">
-                      Submit a tool first →
-                    </Link>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Right: Pricing & Details */}
-            <div>
-              <h4 className="text-sm font-medium text-stone-300 mb-3">Investment & Ranking</h4>
-              
-              {/* Investment Amount */}
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-stone-300 mb-3">
-                  💰 Investment Amount (Higher = Better Ranking)
-                </label>
-                
-                {/* Number Input */}
-                <div className="mb-3">
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-sm">$</span>
-                    <input
-                      type="number"
-                      min="19"
-                      max="5000"
-                      value={featuredPrice}
-                      onChange={(e) => {
-                        const value = parseInt(e.target.value) || 19;
-                        setFeaturedPrice(Math.max(19, value));
-                      }}
-                      className="w-full pl-8 pr-4 py-2.5 bg-stone-700 border border-stone-600 rounded-lg text-stone-200 text-sm focus:border-lime-500 focus:outline-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                      placeholder="Enter amount"
-                    />
-                  </div>
+                  ))}
                 </div>
-                
-                {/* Slider */}
-                <div className="space-y-3">
-                  <div className="relative">
-                    <input
-                      type="range"
-                      min="19"
-                      max="5000"
-                      value={featuredPrice}
-                      onChange={(e) => setFeaturedPrice(Math.max(19, parseInt(e.target.value)))}
-                      className="w-full h-3 rounded-lg appearance-none cursor-pointer slider-custom"
-                      style={{
-                        background: 'rgba(255, 255, 255, 0.1)',
-                        WebkitAppearance: 'none',
-                        appearance: 'none'
-                      }}
-                    />
-                  </div>
-                  <div className="flex justify-between text-xs text-stone-400">
-                    <span>$19</span>
-                    <span>$5000+</span>
-                  </div>
+              ) : (
+                <div className="text-center py-16 text-stone-500 bg-stone-950">
+                  <p className="text-xs uppercase tracking-wider text-stone-600 mb-3">No tools found</p>
+                  <Link to="/submit-tool" className="text-xs text-lime-400 hover:text-lime-300 font-medium uppercase tracking-wider">
+                    Submit a tool first →
+                  </Link>
                 </div>
-              </div>
-
-              {/* Ranking Preview */}
-              <div className="bg-gradient-to-r from-lime-500/10 to-lime-600/10 border border-lime-500/30 rounded-lg p-4 mb-4">
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-lime-400 mb-1">${featuredPrice}</div>
-                  <div className="text-sm font-medium text-lime-300 mb-2">{getRankingPosition(featuredPrice)}</div>
-                  <div className="text-xs text-stone-300">{getPriorityLevel(featuredPrice)}</div>
-                </div>
-                <div className="mt-3 pt-3 border-t border-lime-500/20">
-                  <p className="text-xs text-center text-stone-400">
-                    💡 Highest paying tools appear first. Your position = your investment vs others.
-                  </p>
-                </div>
-              </div>
-
-              {/* Benefits */}
-              <div className="bg-stone-900/50 rounded-lg p-4 mb-4">
-                <h5 className="text-xs font-medium text-stone-300 mb-2">Featured Benefits:</h5>
-                <div className="text-xs text-stone-500 space-y-1">
-                  <p>🚀 Top placement in search results</p>
-                  <p>⭐ Featured badge & enhanced visibility</p>
-                  <p>📈 Higher investment = higher ranking</p>
-                  <p>📅 Valid for 365 days from payment</p>
-                </div>
-              </div>
-
-              {/* Payment Button */}
-              <button
-                onClick={handleFeaturedPayment}
-                disabled={isProcessingPayment || !selectedTool}
-                className="w-full flex items-center justify-center gap-2 bg-lime-500 hover:bg-lime-600 text-stone-900 px-6 py-3 rounded-lg font-semibold transition-all disabled:opacity-70 disabled:cursor-not-allowed"
-              >
-                <CreditCard className="w-5 h-5" />
-                {isProcessingPayment ? 'Processing Payment...' : `Feature for $${Math.max(19, featuredPrice)}`}
-              </button>
-              
-              {!selectedTool && (
-                <p className="text-xs text-stone-500 text-center mt-2">Select a tool above to continue</p>
               )}
             </div>
           </div>
+
+          {/* Right Side - Pricing & Payment */}
+          <div className="p-8 bg-stone-950">
+            <div className="mb-8 pb-6 border-b border-stone-800">
+              <div className="flex items-start gap-4 mb-3">
+                <Star className="w-5 h-5 text-lime-400 mt-0.5" weight="fill" />
+                <div>
+                  <h3 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">Get Featured</h3>
+                  <p className="text-stone-500 text-sm">Boost visibility for one year</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mb-8">
+              <div className="bg-stone-900 border-2 border-stone-800 p-8">
+                <div className="text-center mb-8">
+                  <div className="text-6xl font-bold text-lime-400 mb-3 tracking-tight">${featuredPrice}</div>
+                  <div className="h-px bg-stone-800 mb-4"></div>
+                  <p className="text-stone-600 text-xs uppercase tracking-widest font-semibold">Investment Amount</p>
+                </div>
+
+                <div className="relative h-2 bg-stone-800 mb-1">
+                  <input
+                    type="range"
+                    min="19"
+                    max="1000"
+                    value={featuredPrice}
+                    onChange={(e) => setFeaturedPrice(parseInt(e.target.value))}
+                    className="absolute inset-0 w-full h-full appearance-none cursor-pointer bg-transparent"
+                    style={{
+                      background: `linear-gradient(to right, #84cc16 0%, #84cc16 ${((featuredPrice - 19) / (1000 - 19)) * 100}%, #292524 ${((featuredPrice - 19) / (1000 - 19)) * 100}%, #292524 100%)`
+                    }}
+                  />
+                </div>
+
+                <div className="flex justify-between text-xs text-stone-700 mt-3 font-semibold tracking-wider">
+                  <span>$19</span>
+                  <span>$1000</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="mb-8">
+              <div className="border-l-2 border-lime-400 bg-stone-900 p-5">
+                <div className="space-y-3">
+                  <div className="flex items-start gap-3">
+                    <div className="w-1.5 h-1.5 bg-lime-400 mt-1.5 flex-shrink-0"></div>
+                    <span className="text-sm text-stone-400">Priority placement in all listings</span>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <div className="w-1.5 h-1.5 bg-lime-400 mt-1.5 flex-shrink-0"></div>
+                    <span className="text-sm text-stone-400">Featured badge and enhanced visibility</span>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <div className="w-1.5 h-1.5 bg-lime-400 mt-1.5 flex-shrink-0"></div>
+                    <span className="text-sm text-stone-400">365 days active period</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button
+              onClick={handleFeaturedPayment}
+              disabled={isProcessingPayment || !selectedTool}
+              className="w-full flex items-center justify-center gap-3 bg-lime-400 hover:bg-lime-500 text-black px-8 py-5 font-bold text-sm tracking-wider transition-all disabled:opacity-50 disabled:cursor-not-allowed border-2 border-lime-400"
+            >
+              {isProcessingPayment ? (
+                <>
+                  <div className="w-5 h-5 border-2 border-black/30 border-t-black animate-spin"></div>
+                  PROCESSING
+                </>
+              ) : (
+                <>
+                  <CreditCard className="w-5 h-5" weight="bold" />
+                  PAY ${featuredPrice}
+                </>
+              )}
+            </button>
+
+            {!selectedTool && (
+              <p className="text-xs text-stone-700 text-center mt-5 uppercase tracking-widest font-semibold">Select a tool first</p>
+            )}
+          </div>
         </div>
       </div>
-    </>
+    </div>
   );
 } 

@@ -4,8 +4,15 @@ export default function AboutPage() {
   return (
     <>
       <Helmet>
-        <title>About Us | ToolSlash</title>
-        <meta name="description" content="Learn more about tool/, our mission, and the team behind this platform dedicated to helping you find the best tools." />
+        <title>About tool/ - Discover the Best Software & Tools Directory</title>
+        <meta name="description" content="Learn about tool/'s mission to help you discover the best software and tools. Comprehensive listings, smart search, and curated recommendations for developers, designers, and creators." />
+        <meta name="keywords" content="about tool/, tools directory, software directory, mission, team" />
+        <meta property="og:title" content="About tool/ - Software & Tools Directory" />
+        <meta property="og:description" content="Learn about tool/'s mission to help you discover the best software and tools." />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary" />
+        <meta name="robots" content="index, follow" />
+        <link rel="canonical" href="https://toolslash.com/about" />
       </Helmet>
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center mb-12">

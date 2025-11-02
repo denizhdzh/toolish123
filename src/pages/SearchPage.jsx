@@ -241,130 +241,239 @@ export default function SearchPage() {
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <Helmet>
-          <title>Search Tools | tool/</title>
-          <meta name="description" content="Search our comprehensive directory to find the perfect tools and software for your needs." />
+          <title>Search Tools & Software Directory | tool/</title>
+          <meta name="description" content="Search our comprehensive directory of 1000+ tools and software. Find AI tools, productivity software, design tools, and more. Free submissions and reviews." />
+          <meta name="keywords" content="tool search, software directory, AI tools, productivity tools, design software, developer tools" />
+          <meta property="og:title" content="Search Tools & Software Directory | tool/" />
+          <meta property="og:description" content="Search our comprehensive directory of 1000+ tools and software. Find the perfect tool for your needs." />
+          <meta property="og:type" content="website" />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="robots" content="index, follow" />
+          <link rel="canonical" href="https://toolslash.com/search" />
         </Helmet>
         <Breadcrumbs items={breadcrumbItems} />
-        
-        <div className="text-center mb-12">
-          <MagnifyingGlass className="w-16 h-16 text-lime-400 mx-auto mb-6 mt-8" />
-          <h1 className="text-4xl font-bold text-stone-100 mb-4">Search Our Tools Directory</h1>
-          <p className="text-lg text-stone-400 mb-8 max-w-2xl mx-auto">
+
+        <div className="text-center mb-16 mt-8">
+          <MagnifyingGlass className="w-16 h-16 text-lime-400 mx-auto mb-8" weight="bold" />
+          <h1 className="text-4xl font-bold text-stone-100 mb-4 tracking-tight">Search Our Tools Directory</h1>
+          <p className="text-base text-stone-400 mb-8 max-w-2xl mx-auto leading-relaxed">
             Find exactly what you need from our curated collection of tools and software.
           </p>
-          
+
           <form onSubmit={handleSearchSubmit} className="max-w-lg mx-auto">
-            <div className="relative">
-              <input 
-                type="search" 
+            <div className="relative border-2 border-stone-800 focus-within:border-lime-400 transition-colors">
+              <MagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-500" />
+              <input
+                type="search"
                 value={currentSearchTermInput}
                 onChange={(e) => setCurrentSearchTermInput(e.target.value)}
                 placeholder="e.g., AI writer, project management, design tools..."
-                className="w-full pl-4 pr-12 py-4 bg-stone-800/70 border border-stone-700 rounded-lg text-stone-200 placeholder-stone-500 focus:border-lime-500 focus:ring-1 focus:ring-lime-500 focus:outline-none text-base transition-colors"
+                className="w-full pl-12 pr-4 py-4 bg-stone-900 border-0 text-stone-200 placeholder-stone-600 focus:outline-none text-sm"
               />
-              <button type="submit" className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-lime-400 hover:text-lime-300">
-                <MagnifyingGlass className="w-5 h-5" />
-              </button>
             </div>
           </form>
         </div>
 
         {/* Popular Search Suggestions */}
-        <div className="bg-stone-800/30 rounded-lg p-6 border border-stone-700/50">
-          <h2 className="text-lg font-semibold text-stone-200 mb-4">Popular Searches</h2>
+        <div className="border-2 border-stone-800 p-6 mb-8">
+          <h2 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-4">Popular Searches</h2>
           <div className="flex flex-wrap gap-2">
             {['AI tools', 'Project management', 'Design software', 'Analytics', 'Marketing automation', 'Code editors'].map((term) => (
               <RouterLink
                 key={term}
                 to={`/search/${encodeURIComponent(term)}`}
-                className="px-3 py-1.5 bg-stone-700/60 hover:bg-lime-500/20 text-stone-300 hover:text-lime-300 rounded-md text-sm transition-colors"
+                className="px-3 py-2 border border-stone-800 hover:border-lime-400 bg-stone-900 text-stone-300 hover:text-lime-400 text-xs transition-colors"
               >
                 {term}
               </RouterLink>
             ))}
           </div>
         </div>
+
+        {/* Tool Categories */}
+        <div className="grid md:grid-cols-2 gap-6 mb-12">
+          <div className="border-2 border-stone-800 p-8">
+            <CategoryIcon className="w-8 h-8 text-lime-400 mb-4" weight="bold" />
+            <h3 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-3">Browse by Category</h3>
+            <p className="text-stone-500 mb-6 text-sm">Explore tools organized by categories like AI, productivity, design, and development.</p>
+            <RouterLink
+              to="/browse"
+              className="text-lime-400 hover:text-lime-300 font-medium text-xs uppercase tracking-wider inline-flex items-center"
+            >
+              View Categories →
+            </RouterLink>
+          </div>
+
+          <div className="border-2 border-stone-800 p-8">
+            <Star className="w-8 h-8 text-lime-400 mb-4" weight="fill" />
+            <h3 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-3">Featured Tools</h3>
+            <p className="text-stone-500 mb-6 text-sm">Discover handpicked tools that stand out in their categories.</p>
+            <RouterLink
+              to="/browse?featured=true"
+              className="text-lime-400 hover:text-lime-300 font-medium text-xs uppercase tracking-wider inline-flex items-center"
+            >
+              View Featured →
+            </RouterLink>
+          </div>
+        </div>
+
+        {/* SEO Content */}
+        <div className="border-t-2 border-stone-800 pt-12">
+          <h2 className="text-2xl font-bold text-stone-100 mb-6 tracking-tight">Find the Perfect Tool for Your Needs</h2>
+          <p className="text-stone-400 mb-8 leading-relaxed">
+            Our comprehensive directory features over 1,000 carefully curated tools and software solutions.
+            Whether you're looking for AI-powered applications, productivity software, design tools, or development utilities,
+            you'll find detailed reviews, feature comparisons, and user ratings to help you make informed decisions.
+          </p>
+
+          <div className="grid md:grid-cols-3 gap-6 mt-10">
+            <div className="text-center border border-stone-800 p-6">
+              <ToolsIcon className="w-12 h-12 text-lime-400 mx-auto mb-4" weight="bold" />
+              <h3 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">1000+ Tools</h3>
+              <p className="text-stone-500 text-sm">Comprehensive collection of software and tools</p>
+            </div>
+            <div className="text-center border border-stone-800 p-6">
+              <TrendUp className="w-12 h-12 text-lime-400 mx-auto mb-4" weight="bold" />
+              <h3 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">Daily Updates</h3>
+              <p className="text-stone-500 text-sm">Fresh content and new tool discoveries</p>
+            </div>
+            <div className="text-center border border-stone-800 p-6">
+              <Lightbulb className="w-12 h-12 text-lime-400 mx-auto mb-4" weight="bold" />
+              <h3 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">Expert Reviews</h3>
+              <p className="text-stone-500 text-sm">Detailed analysis and comparisons</p>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
+
+  // Generate JSON-LD SearchResultsPage schema
+  const generateSearchResultsSchema = () => {
+    if (searchResults.length === 0) return null;
+
+    return {
+      "@context": "https://schema.org",
+      "@type": "SearchResultsPage",
+      "name": pageTitle,
+      "description": metaDescription,
+      "url": `https://toolslash.com/search/${encodeURIComponent(decodedSearchTerm)}`,
+      "mainEntity": {
+        "@type": "ItemList",
+        "numberOfItems": searchResults.length,
+        "itemListElement": searchResults.slice(0, 20).map((tool, index) => ({
+          "@type": "ListItem",
+          "position": index + 1,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": tool.name,
+            "description": tool.tagline || tool.description,
+            "url": `https://toolslash.com/tool/${tool.slug}`,
+            "applicationCategory": tool.categories?.[0] || "Software",
+            "image": tool.logoUrl || tool.screenshotUrl || "https://toolslash.com/logo.png"
+          }
+        }))
+      }
+    };
+  };
+
+  const searchSchema = generateSearchResultsSchema();
 
   return (
     <>
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={metaDescription} />
+        <meta name="keywords" content={`${decodedSearchTerm}, tools, software, directory, reviews, ${searchResults.slice(0, 5).map(tool => tool.name).join(', ')}`} />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={metaDescription} />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="robots" content="index, follow" />
+        <link rel="canonical" href={`https://toolslash.com/search/${encodeURIComponent(decodedSearchTerm)}`} />
+        {/* JSON-LD Structured Data for Search Results */}
+        {searchSchema && (
+          <script type="application/ld+json">
+            {JSON.stringify(searchSchema)}
+          </script>
+        )}
       </Helmet>
       
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <Breadcrumbs items={breadcrumbItems} />
-        
-        <header className="mb-8">
-          <h1 className="text-3xl font-bold tracking-tight text-stone-100 sm:text-4xl mb-4">
-            Search Results for: <span className="text-lime-400">"{decodedSearchTerm}"</span>
-          </h1>
-          
-          <p className="text-lg text-stone-400 mb-6 max-w-3xl">
-            {searchResults.length > 0 
-              ? `Found ${searchResults.length} tools related to "${decodedSearchTerm}"`
-              : `No tools found for "${decodedSearchTerm}"`
-            }
-          </p>
-          
-          <form onSubmit={handleSearchSubmit} className="max-w-xl">
-            <div className="relative">
-              <input 
-                type="search" 
+
+        <header className="mb-12 pb-8 border-b border-stone-800">
+          <div className="flex items-start gap-6 mb-6">
+            <div className="w-1 h-16 bg-lime-400"></div>
+            <div className="flex-1">
+              <h1 className="text-3xl font-bold tracking-tight text-stone-100 sm:text-4xl mb-3">
+                Search Results for: <span className="text-lime-400">"{decodedSearchTerm}"</span>
+              </h1>
+
+              <p className="text-sm text-stone-500 uppercase tracking-wider">
+                {searchResults.length > 0
+                  ? `Found ${searchResults.length} tools`
+                  : `No tools found`
+                }
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSearchSubmit} className="max-w-xl ml-7">
+            <div className="relative border-2 border-stone-800 focus-within:border-lime-400 transition-colors">
+              <MagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-500" />
+              <input
+                type="search"
                 value={currentSearchTermInput}
                 onChange={(e) => setCurrentSearchTermInput(e.target.value)}
                 placeholder="Try different keywords..."
-                className="w-full pl-4 pr-12 py-3 bg-stone-800/70 border border-stone-700 rounded-lg text-stone-200 placeholder-stone-500 focus:border-lime-500 focus:ring-1 focus:ring-lime-500 focus:outline-none text-sm transition-colors"
+                className="w-full pl-12 pr-4 py-4 bg-stone-900 border-0 text-stone-200 placeholder-stone-600 focus:outline-none text-sm"
               />
-              <button type="submit" className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-lime-400 hover:text-lime-300">
-                <MagnifyingGlass className="w-5 h-5" />
-              </button>
             </div>
           </form>
         </header>
 
         {isLoading ? (
           <div className="text-center py-20">
-            <div className="w-8 h-8 border-4 border-stone-700 border-t-lime-400 rounded-full animate-spin mx-auto mb-4"></div>
-            <p className="text-stone-400">Searching for "{decodedSearchTerm}"...</p>
+            <div className="w-8 h-8 border-2 border-stone-800 border-t-lime-400 animate-spin mx-auto mb-4"></div>
+            <p className="text-stone-500 text-xs uppercase tracking-wider">Searching for "{decodedSearchTerm}"...</p>
           </div>
         ) : (
           <div className="grid lg:grid-cols-12 gap-8">
             {/* Main Search Results - Left */}
             <div className="lg:col-span-8">
               {searchResults.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-1">
-                  {searchResults.map(tool => (
-                    <ToolItem key={tool.id} tool={tool} variant="compact" featured={tool.isFeatured} />
+                <div className="border-2 border-stone-800">
+                  {searchResults.map((tool, index) => (
+                    <div key={tool.id} className={index < searchResults.length - 1 ? "border-b border-stone-800" : ""}>
+                      <ToolItem tool={tool} variant="compact" featured={tool.isFeatured} />
+                    </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-16">
-                  <MagnifyingGlass className="w-16 h-16 text-stone-600 mx-auto mb-6" />
-                  <h2 className="text-2xl font-semibold text-stone-100 mb-3">
+                <div className="text-center py-20 border-2 border-stone-800 bg-stone-900/50">
+                  <MagnifyingGlass className="w-16 h-16 text-stone-700 mx-auto mb-6" weight="bold" />
+                  <h2 className="text-xl font-semibold text-stone-100 mb-3 tracking-tight">
                     No results found
                   </h2>
-                  <p className="text-stone-400 mb-8 max-w-md mx-auto">
+                  <p className="text-stone-500 mb-8 max-w-md mx-auto text-sm">
                     Try different keywords or browse our categories.
                   </p>
-                  
+
                   <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                    <RouterLink 
-                      to="/browse" 
-                      className="inline-flex items-center gap-2 bg-lime-500/20 hover:bg-lime-500/30 text-lime-300 border border-lime-500/40 px-4 py-2.5 rounded-md text-sm font-medium transition-colors"
+                    <RouterLink
+                      to="/browse"
+                      className="inline-flex items-center gap-2 bg-lime-400 hover:bg-lime-500 text-black px-6 py-3 text-xs font-bold transition-colors"
                     >
-                      <CategoryIcon className="w-4 h-4" />
-                      Browse All Tools
+                      <CategoryIcon className="w-4 h-4" weight="bold" />
+                      BROWSE ALL TOOLS
                     </RouterLink>
-                    <RouterLink 
-                      to="/submit" 
-                      className="inline-flex items-center gap-2 bg-stone-700/60 hover:bg-stone-700/80 text-stone-200 px-4 py-2.5 rounded-md text-sm font-medium transition-colors"
+                    <RouterLink
+                      to="/submit"
+                      className="inline-flex items-center gap-2 border-2 border-stone-800 hover:border-lime-400 bg-stone-900 text-stone-300 hover:text-lime-400 px-6 py-3 text-xs font-bold transition-colors"
                     >
-                      <ToolsIcon className="w-4 h-4" />
-                      Submit Tool
+                      <ToolsIcon className="w-4 h-4" weight="bold" />
+                      SUBMIT TOOL
                     </RouterLink>
                   </div>
                 </div>
@@ -372,14 +481,16 @@ export default function SearchPage() {
 
               {/* Related Tools Section */}
               {relatedTools.length > 0 && (
-                <div className="mt-12 pt-8 border-t border-stone-700/60">
-                  <h2 className="text-xl font-semibold text-stone-200 mb-6 flex items-center gap-2">
-                    <Lightbulb className="w-5 h-5 text-yellow-400" />
+                <div className="mt-12 pt-12 border-t-2 border-stone-800">
+                  <h2 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-6 flex items-center gap-2">
+                    <Lightbulb className="w-4 h-4 text-lime-400" weight="bold" />
                     Related Tools
                   </h2>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-1">
-                    {relatedTools.map(tool => (
-                      <ToolItem key={tool.id} tool={tool} variant="compact" featured={tool.isFeatured} />
+                  <div className="border-2 border-stone-800">
+                    {relatedTools.map((tool, index) => (
+                      <div key={tool.id} className={index < relatedTools.length - 1 ? "border-b border-stone-800" : ""}>
+                        <ToolItem tool={tool} variant="compact" featured={tool.isFeatured} />
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -388,72 +499,82 @@ export default function SearchPage() {
 
             {/* Featured & Popular Tools - Right Sidebar */}
             <aside className="lg:col-span-4 space-y-8 lg:sticky lg:top-24 self-start">
-              {/* Featured Tools (from HomePage logic) */}
+              {/* Featured Tools */}
               {featuredTools.length > 0 && (
-                <div className="bg-gradient-to-br from-lime-500/10 to-lime-600/5 p-6 rounded-lg border border-lime-500/20">
-                  <h3 className="text-lg font-semibold text-stone-100 mb-4 flex items-center gap-2">
-                    <Star className="w-5 h-5 text-lime-400" />
-                    Featured Tools
-                  </h3>
-                  <p className="text-xs text-stone-400 mb-5">
-                    Premium tools with enhanced visibility and priority placement.
-                  </p>
-                  <div className="space-y-3">
-                    {featuredTools.slice(0, 4).map(tool => (
-                      <ToolItem key={tool.id} tool={tool} variant="compact" featured={true} />
-                    ))}
+                <div className="border-2 border-stone-800">
+                  <div className="bg-stone-900 border-b border-stone-800 px-4 py-3">
+                    <h3 className="text-xs font-semibold text-stone-400 uppercase tracking-wider flex items-center gap-2">
+                      <Star className="w-4 h-4 text-lime-400" weight="fill" />
+                      Featured
+                    </h3>
+                  </div>
+                  <div className="p-4">
+                    <p className="text-xs text-stone-600 mb-4">
+                      Premium tools with enhanced visibility and priority placement.
+                    </p>
+                    <div className="space-y-0 border border-stone-800">
+                      {featuredTools.slice(0, 4).map((tool, index, array) => (
+                        <div key={tool.id} className={index < array.length - 1 ? "border-b border-stone-800" : ""}>
+                          <ToolItem tool={tool} variant="compact" featured={true} />
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}
 
-              {/* Popular Tools (styled EXACTLY like HomePage's Featured Tools) */}
+              {/* Popular Tools */}
               {popularTools.length > 0 && (
-                <div className="bg-gradient-to-br from-lime-500/10 to-lime-600/5 p-6 rounded-lg border border-lime-500/20">
-                  <h3 className="text-lg font-semibold text-stone-100 mb-4 flex items-center gap-2">
-                    <Star className="w-5 h-5 text-lime-400" />
-                    Featured
-                  </h3>
-                  <p className="text-xs text-stone-400 mb-5">
-                    Community favorites: Highly upvoted tools based on user feedback and popularity.
-                  </p>
-                  <div className="space-y-3">
-                    {popularTools.slice(0, 5).map(tool => (
-                      <div key={tool.id} className="bg-stone-900/50 p-3 rounded-lg border border-stone-700/50 hover:border-lime-500/30 transition-colors">
-                        <RouterLink to={`/tool/${tool.slug}`} className="block">
-                          <div className="flex items-center gap-3">
-                            {tool.logoUrl ? (
-                              <img src={tool.logoUrl} alt={`${tool.name} logo`} className="w-10 h-10 rounded-md object-contain p-0.5 flex-shrink-0" />
-                            ) : (
-                              <div className="w-10 h-10 rounded-md bg-lime-500/20 flex items-center justify-center text-lime-400 font-bold text-sm flex-shrink-0">
-                                {tool.name.charAt(0).toUpperCase()}
+                <div className="border-2 border-stone-800">
+                  <div className="bg-stone-900 border-b border-stone-800 px-4 py-3">
+                    <h3 className="text-xs font-semibold text-stone-400 uppercase tracking-wider flex items-center gap-2">
+                      <TrendUp className="w-4 h-4 text-lime-400" weight="bold" />
+                      Popular
+                    </h3>
+                  </div>
+                  <div className="p-4">
+                    <p className="text-xs text-stone-600 mb-4">
+                      Community favorites based on user feedback and popularity.
+                    </p>
+                    <div className="space-y-2">
+                      {popularTools.slice(0, 5).map(tool => (
+                        <div key={tool.id} className="border border-stone-800 hover:border-lime-400 transition-colors">
+                          <RouterLink to={`/tool/${tool.slug}`} className="block p-3">
+                            <div className="flex items-center gap-3">
+                              {tool.logoUrl ? (
+                                <img src={tool.logoUrl} alt={`${tool.name} logo`} className="w-10 h-10 object-contain flex-shrink-0 border border-stone-800" />
+                              ) : (
+                                <div className="w-10 h-10 bg-stone-900 border border-stone-800 flex items-center justify-center text-lime-400 font-bold text-sm flex-shrink-0">
+                                  {tool.name.charAt(0).toUpperCase()}
+                                </div>
+                              )}
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2 mb-1">
+                                  <h4 className="text-sm font-semibold text-stone-100 truncate">{tool.name}</h4>
+                                  <Sparkle className="w-3 h-3 text-lime-400 flex-shrink-0" weight="fill" />
+                                </div>
+                                <p className="text-xs text-stone-500 truncate">{tool.tagline}</p>
                               </div>
-                            )}
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2 mb-1">
-                                <h4 className="text-sm font-semibold text-stone-100 truncate">{tool.name}</h4>
-                                <Sparkle className="w-3 h-3 text-lime-400 flex-shrink-0" />
-                              </div>
-                              <p className="text-xs text-stone-400 truncate">{tool.tagline}</p>
                             </div>
-                          </div>
-                        </RouterLink>
-                      </div>
-                    ))}
+                          </RouterLink>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}
 
               {/* CTA Section */}
-              <div className="bg-stone-800/40 p-6 rounded-lg border border-stone-700/50 text-center">
-                <h3 className="text-lg font-semibold text-stone-100 mb-2">Can't Find What You Need?</h3>
-                <p className="text-sm text-stone-400 mb-4">
+              <div className="border-2 border-stone-800 p-6 text-center bg-stone-900/50">
+                <h3 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-3">Can't Find What You Need?</h3>
+                <p className="text-sm text-stone-600 mb-6">
                   Submit your tool to help others discover it.
                 </p>
-                <RouterLink 
-                  to="/submit" 
-                  className="block w-full bg-lime-500/20 hover:bg-lime-500/30 text-lime-200 border border-lime-500/40 px-4 py-2.5 rounded-md text-sm font-medium transition-colors"
+                <RouterLink
+                  to="/submit"
+                  className="block w-full bg-lime-400 hover:bg-lime-500 text-black px-6 py-3 text-xs font-bold transition-colors"
                 >
-                  Submit a Tool
+                  SUBMIT A TOOL
                 </RouterLink>
               </div>
             </aside>
